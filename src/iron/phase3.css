@@ -256,10 +256,9 @@
 
 .arc__chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
   padding: 0 1rem 0.75rem;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .arc__chips button {
