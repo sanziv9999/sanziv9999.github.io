@@ -111,8 +111,14 @@ code {
   color: var(--text);
 }
 
-.nav__cta {
+.nav__actions {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav__cta {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -137,9 +143,14 @@ code {
 
 .hero__grid {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
   gap: clamp(2rem, 5vw, 4rem);
   align-items: start;
+}
+
+.hero__copy {
+  /* Lets the title scale to its column instead of stretching the grid */
+  container-type: inline-size;
 }
 
 .eyebrow {
@@ -153,7 +164,7 @@ code {
 
 .hero__title {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 11vw, 7.5rem);
+  font-size: clamp(2.25rem, 12.5cqi, 7.5rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.04em;
@@ -741,6 +752,13 @@ code {
 
   .contact-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Keyboard shortcuts hint is no use on phones */
+  .footer__mono {
+    display: none;
   }
 }
 

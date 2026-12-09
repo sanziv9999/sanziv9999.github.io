@@ -1,0 +1,366 @@
+/* Phase 3: skill hologram with hand control, and the A.R.C. assistant. */
+
+/* ——— Hologram ——— */
+
+.holo {
+  position: relative;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(95, 244, 255, 0.06), transparent 65%),
+    repeating-linear-gradient(0deg, rgba(95, 244, 255, 0.025) 0 1px, transparent 1px 4px),
+    var(--bg);
+}
+
+.holo__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 46vw, 460px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.holo__canvas:active {
+  cursor: grabbing;
+}
+
+.holo__hud {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  font-family: var(--font-hud);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.holo__hud span:last-child {
+  color: var(--arc);
+}
+
+.holo__gesture {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.holo__btn {
+  padding: 0.6rem 1rem;
+  background: none;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.holo__btn:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.holo__hint {
+  font-family: var(--font-hud);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.holo__cam {
+  position: relative;
+  width: 160px;
+  height: 120px;
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.holo__cam[hidden] {
+  display: none;
+}
+
+.holo__cam video,
+.holo__cam canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.holo__cam video {
+  transform: scaleX(-1);
+  filter: grayscale(1) brightness(0.6) sepia(1) hue-rotate(140deg) saturate(2.5);
+}
+
+@media (max-width: 700px) {
+  .holo__gesture {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ——— A.R.C. ——— */
+
+.arc-launch {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1rem 0.55rem 0.6rem;
+  font: 600 0.75rem/1 var(--font-hud);
+  letter-spacing: 0.14em;
+  color: var(--arc);
+  background: rgba(5, 8, 12, 0.88);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  box-shadow: 0 0 24px rgba(95, 244, 255, 0.2);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.arc-launch svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 0 5px var(--arc));
+}
+
+.arc-launch:hover,
+.arc-launch.is-open {
+  border-color: var(--arc);
+  box-shadow: 0 0 32px rgba(95, 244, 255, 0.35);
+}
+
+.arc-launch:focus-visible,
+.arc button:focus-visible,
+.arc input:focus-visible {
+  outline: 2px solid var(--iron-gold);
+  outline-offset: 2px;
+}
+
+.arc {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: calc(clamp(1rem, 3vw, 1.75rem) + 3.6rem);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 2rem));
+  height: min(520px, calc(100vh - 9rem));
+  background: rgba(6, 10, 15, 0.94);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(95, 244, 255, 0.12);
+  backdrop-filter: blur(12px);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  animation: arc-in 0.25s ease-out;
+}
+
+.arc[hidden] {
+  display: none;
+}
+
+.arc__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.arc__head div {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+}
+
+.arc__head strong {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  color: var(--arc);
+}
+
+.arc__head span {
+  font-family: var(--font-hud);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.arc__icon-btn {
+  padding: 0.35rem 0.55rem;
+  font: 600 0.6rem/1 var(--font-hud);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.arc__icon-btn[aria-pressed='true'] {
+  color: var(--arc);
+  border-color: var(--arc);
+}
+
+.arc__log {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.arc__msg {
+  max-width: 88%;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.arc__msg--arc {
+  align-self: flex-start;
+  color: var(--text);
+  background: rgba(95, 244, 255, 0.06);
+  border-left: 2px solid var(--arc);
+}
+
+.arc__msg--you {
+  align-self: flex-end;
+  color: #05080c;
+  background: var(--iron-gold);
+}
+
+.arc__msg a {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  color: var(--arc);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.arc__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0 1rem 0.75rem;
+}
+
+.arc__chips button {
+  flex: none;
+  padding: 0.4rem 0.65rem;
+  font: 500 0.66rem/1 var(--font-hud);
+  letter-spacing: 0.04em;
+  color: var(--arc);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.arc__chips button:hover {
+  background: rgba(95, 244, 255, 0.1);
+}
+
+.arc__form {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.arc__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: 0.85rem var(--font-body);
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.arc__form input::placeholder {
+  color: var(--text-dim);
+}
+
+.arc__mic,
+.arc__send {
+  display: inline-grid;
+  place-items: center;
+  padding: 0 0.75rem;
+  font: 600 0.68rem/1 var(--font-hud);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.arc__mic {
+  width: 40px;
+  padding: 0;
+  color: var(--arc);
+  background: none;
+  border: 1px solid var(--border-strong);
+}
+
+.arc__mic svg {
+  width: 18px;
+  height: 18px;
+}
+
+.arc__mic.is-listening {
+  color: #05080c;
+  background: var(--iron-red);
+  border-color: var(--iron-red);
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+
+.arc__send {
+  color: #fff;
+  background: linear-gradient(180deg, #d01822, #8e1219);
+  border: none;
+}
+
+@keyframes arc-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes mic-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(179, 18, 27, 0.3);
+  }
+}
+
+@media (max-width: 480px) {
+  .arc-launch span {
+    display: none;
+  }
+
+  .arc-launch {
+    padding: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arc,
+  .arc__mic.is-listening {
+    animation: none;
+  }
+}

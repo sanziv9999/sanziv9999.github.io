@@ -1,0 +1,345 @@
+/* Suit toggle + suit-up overlay. Ships in the main bundle so the transition
+   can play while the Iron mode chunk is still downloading. */
+
+:root {
+  --arc: #5ff4ff;
+  --iron-red: #b3121b;
+  --iron-gold: #f2b544;
+  --font-hud: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ——— Toggle ——— */
+
+.suit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font: 600 0.7rem/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.suit-toggle:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.suit-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.suit-toggle:disabled {
+  cursor: progress;
+}
+
+.suit-toggle__icon {
+  width: 22px;
+  height: 22px;
+}
+
+.reactor__core {
+  fill: currentColor;
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+
+[data-theme='iron'] .suit-toggle {
+  color: var(--arc);
+  border-color: color-mix(in srgb, var(--arc) 45%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--arc) 25%, transparent);
+}
+
+[data-theme='iron'] .suit-toggle__icon {
+  filter: drop-shadow(0 0 4px var(--arc));
+  animation: reactor-pulse 2.4s ease-in-out infinite;
+}
+
+[data-theme='iron'] .reactor__core {
+  opacity: 1;
+}
+
+@keyframes reactor-pulse {
+  50% {
+    filter: drop-shadow(0 0 9px var(--arc));
+  }
+}
+
+@media (max-width: 420px) {
+  .suit-toggle__label {
+    display: none;
+  }
+
+  .suit-toggle {
+    padding: 0.35rem;
+  }
+}
+
+/* ——— Sound toggle (Iron mode only) ——— */
+
+.sound-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--arc) 35%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.sound-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sound-toggle:hover,
+.sound-toggle[aria-pressed='true'] {
+  color: var(--arc);
+  border-color: var(--arc);
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ——— Overlay ——— */
+
+.suit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.suit-overlay:not([data-phase='idle']) {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.suit-overlay[data-phase='boot'] {
+  cursor: pointer;
+}
+
+/* Two armor plates meet on a chevron seam. */
+.suit-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 28px);
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.09), transparent 45%),
+    repeating-linear-gradient(0deg, transparent 0 79px, rgba(0, 0, 0, 0.35) 79px 81px),
+    linear-gradient(180deg, #8e1219, #5a0a0f 60%, #3b0609);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.suit-panel--left {
+  left: 0;
+  transform: translateX(-105%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 56px) 50%, 100% 100%, 0 100%);
+}
+
+.suit-panel--right {
+  right: 0;
+  transform: translateX(105%);
+  clip-path: polygon(56px 0, 100% 0, 100% 100%, 56px 100%, 0 50%);
+}
+
+/* Gold trim along the seam */
+.suit-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffd77a, var(--iron-gold) 50%, #a8701c);
+}
+
+.suit-panel--left::after {
+  clip-path: polygon(
+    calc(100% - 8px) 0,
+    100% 0,
+    calc(100% - 56px) 50%,
+    100% 100%,
+    calc(100% - 8px) 100%,
+    calc(100% - 64px) 50%
+  );
+}
+
+.suit-panel--right::after {
+  clip-path: polygon(56px 0, 64px 0, 8px 50%, 64px 100%, 56px 100%, 0 50%);
+}
+
+.suit-overlay:is([data-phase='closing'], [data-phase='boot'], [data-phase='down']) .suit-panel {
+  transform: translateX(0);
+}
+
+.suit-overlay[data-phase='opening'] .suit-panel {
+  transition-duration: 0.65s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+/* Arc reactor at the seam */
+.suit-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0d1c24 55%, #05080c 70%);
+  box-shadow:
+    0 0 0 3px var(--iron-gold),
+    0 0 40px color-mix(in srgb, var(--arc) 60%, transparent);
+  color: var(--arc);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.suit-overlay:is([data-phase='boot'], [data-phase='down']) .suit-core {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.suit-overlay[data-phase='boot'] .suit-core {
+  top: 38%;
+}
+
+.suit-core__icon {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 0 8px var(--arc));
+}
+
+.suit-overlay[data-phase='boot'] .reactor__coils {
+  transform-origin: center;
+  animation: spin 1.6s linear infinite;
+}
+
+.suit-overlay[data-phase='down'] .suit-core {
+  color: #4b6474;
+  box-shadow: 0 0 0 3px #6b5426;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Boot log */
+.suit-boot {
+  position: absolute;
+  top: calc(38% + 84px);
+  left: 50%;
+  width: min(440px, calc(100% - 2.5rem));
+  transform: translateX(-50%);
+  padding: 1rem 1.1rem;
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--arc);
+  background: rgba(5, 8, 12, 0.82);
+  border: 1px solid color-mix(in srgb, var(--arc) 35%, transparent);
+}
+
+.suit-boot__log {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.suit-boot__log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  opacity: 0;
+  animation: boot-line 0.2s ease forwards;
+  animation-delay: calc(var(--boot-ms) * var(--n) / 6);
+}
+
+.suit-boot__status {
+  color: var(--iron-gold);
+}
+
+.suit-boot__bar {
+  margin-top: 0.8rem;
+  height: 3px;
+  background: color-mix(in srgb, var(--arc) 18%, transparent);
+}
+
+.suit-boot__bar span {
+  display: block;
+  height: 100%;
+  background: var(--arc);
+  box-shadow: 0 0 8px var(--arc);
+  transform-origin: left;
+  animation: boot-bar var(--boot-ms) linear forwards;
+}
+
+.suit-boot__hint {
+  margin-top: 0.6rem;
+  font-size: 0.6rem;
+  color: #6f8b9b;
+  text-align: right;
+}
+
+.suit-down {
+  position: absolute;
+  top: calc(50% + 84px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffd77a;
+}
+
+@keyframes boot-line {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes boot-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
