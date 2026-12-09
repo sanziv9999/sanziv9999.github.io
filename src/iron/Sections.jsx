@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { blip, uplink } from '../lib/sfx'
+import { Hologram } from './Hologram'
 import { ScrambleText, useInView } from './shared'
 
 /* ——— The Armory: one repo = one suit ——— */
@@ -102,6 +103,7 @@ export function Diagnostics({ skills, systems }) {
             : 'Running diagnostics…'}
         </p>
       </div>
+      <Hologram skills={skills} />
       <div ref={ref} className="diag-grid">
         {groups.map((g, i) => (
           <article
