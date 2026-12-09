@@ -23,6 +23,10 @@ export function readStoredMode() {
 
 export function applyMode(mode) {
   document.documentElement.dataset.theme = mode
+  const icon = document.getElementById('favicon')
+  if (icon) {
+    icon.href = `${import.meta.env.BASE_URL}${mode === 'iron' ? 'favicon-iron.svg' : 'favicon.svg'}`
+  }
 }
 
 const prefersReducedMotion = () =>
