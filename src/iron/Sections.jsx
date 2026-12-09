@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { blip } from '../lib/sfx'
+import { blip, uplink } from '../lib/sfx'
 import { ScrambleText, useInView } from './shared'
 
 /* ——— The Armory: one repo = one suit ——— */
@@ -188,7 +188,7 @@ export function Comms({ children }) {
     if (!inView) return undefined
     const t = setTimeout(() => {
       setLinked(true)
-      blip()
+      uplink()
     }, 1300)
     return () => clearTimeout(t)
   }, [inView])

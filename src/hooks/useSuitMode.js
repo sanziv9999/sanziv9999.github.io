@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadIron } from '../iron/loadIron'
-import { powerDown, powerUp } from '../lib/sfx'
+import { bootHum, powerDown, suitClose, suitLock, suitOpen } from '../lib/sfx'
 
 const STORAGE_KEY = 'suit-mode'
 
@@ -99,25 +99,29 @@ export function useSuitMode() {
     }
 
     busy.current = true
-    if (next === 'iron') powerUp()
-    else powerDown()
     setPhase('closing')
+    suitClose()
     await Promise.all([
       wait(TIMINGS.close),
       next === 'iron' ? loadIron().catch(() => {}) : null,
     ])
+    suitLock()
     setMode(next)
 
     if (next === 'iron') {
       setBootMs(TIMINGS.boot)
       setPhase('boot')
+      const hum = bootHum()
       await bootWait(TIMINGS.boot)
+      hum.stop(250)
     } else {
       setPhase('down')
+      powerDown()
       await wait(TIMINGS.down)
     }
 
     setPhase('opening')
+    suitOpen(next === 'iron')
     await wait(TIMINGS.open)
     setPhase('idle')
     busy.current = false
