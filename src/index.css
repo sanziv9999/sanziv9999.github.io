@@ -755,6 +755,13 @@ code {
   }
 }
 
+@media (max-width: 600px) {
+  /* Keyboard shortcuts hint is no use on phones */
+  .footer__mono {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .hero__stats {
     grid-template-columns: 1fr;

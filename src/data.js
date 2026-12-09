@@ -106,3 +106,20 @@ export const skills = [
   'IoT',
   'Arduino'
 ]
+
+/**
+ * Iron mode "Systems Diagnostics": groups the skills above into subsystems.
+ * Any skill not listed here shows up under "Auxiliary".
+ */
+export const skillSystems = [
+  { id: 'LANG', name: 'Core languages', skills: ['Python', 'Java', 'C', 'PHP', 'JavaScript'] },
+  {
+    id: 'FRMW',
+    name: 'Frameworks',
+    skills: ['React', 'Django', 'FastAPI', 'Flask', 'Spring Boot', 'Laravel', 'Tailwind CSS'],
+  },
+  { id: 'DATA', name: 'Data stores', skills: ['PostgreSQL', 'MySQL'] },
+  { id: 'NEUR', name: 'AI / ML', skills: ['TensorFlow', 'PyTorch'] },
+  { id: 'TOOL', name: 'Tooling', skills: ['Docker', 'Vite', 'Git'] },
+  { id: 'HDWR', name: 'Hardware', skills: ['IoT', 'Arduino'] },
+]

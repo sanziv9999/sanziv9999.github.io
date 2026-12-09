@@ -1,13 +1,28 @@
 import { lazy, Suspense, useState } from 'react'
-import { profile, TOP_REPO_COUNT, skills } from './data'
+import { profile, TOP_REPO_COUNT, skills, skillSystems } from './data'
 import { useTopRepos } from './hooks/useTopRepos'
 import SecureEmailLink from './components/SecureEmailLink'
 import { sanitizeExternalUrl } from './lib/security'
 import { useSuitMode } from './hooks/useSuitMode'
-import { SuitOverlay, SuitToggle } from './components/Suit'
+import { SoundToggle, SuitOverlay, SuitToggle } from './components/Suit'
 import { loadIron } from './iron/loadIron'
 
 const IronHero = lazy(loadIron)
+const ironPart = (name) => lazy(() => loadIron().then((m) => ({ default: m[name] })))
+const ArmoryCard = ironPart('ArmoryCard')
+const Diagnostics = ironPart('Diagnostics')
+const Dossier = ironPart('Dossier')
+const Comms = ironPart('Comms')
+const IronEffects = ironPart('IronEffects')
+
+const ABOUT_LEAD =
+  'Full stack developer working across backends, frontends, and everything in between.'
+
+/** Renders the Iron mode version when suited up; the normal one meanwhile. */
+function IronSwap({ iron, fallback, children }) {
+  if (!iron) return fallback
+  return <Suspense fallback={fallback}>{children}</Suspense>
+}
 
 function PhotoFrame({ iron }) {
   const [hasPhoto, setHasPhoto] = useState(false)
@@ -48,18 +63,20 @@ function PhotoFrame({ iron }) {
 }
 
 function Nav({ mode, onToggle, busy }) {
+  const iron = mode === 'iron'
   return (
     <header className="nav">
       <a href="#" className="nav__logo" aria-label="Home">
         SM<span className="accent-dot" aria-hidden="true" />
       </a>
       <nav className="nav__links" aria-label="Primary">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="#stack">Stack</a>
-        <a href="#contact">Contact</a>
+        <a href="#work">{iron ? 'Armory' : 'Work'}</a>
+        <a href="#about">{iron ? 'Dossier' : 'About'}</a>
+        <a href="#stack">{iron ? 'Systems' : 'Stack'}</a>
+        <a href="#contact">{iron ? 'Comms' : 'Contact'}</a>
       </nav>
       <div className="nav__actions">
+        {iron && <SoundToggle />}
         <SuitToggle mode={mode} onToggle={onToggle} disabled={busy} />
         <a
           href={profile.github}
@@ -129,6 +146,9 @@ function Hero({ totalRepos, iron }) {
   )
 }
 
+const repoUrl = (project) =>
+  sanitizeExternalUrl(project.url, `https://github.com/${profile.handle}/${project.name}`)
+
 function ProjectCard({ project, index }) {
   return (
     <article className="project-card" style={{ '--i': index }}>
@@ -140,10 +160,7 @@ function ProjectCard({ project, index }) {
           </span>
         </span>
               <a
-                href={sanitizeExternalUrl(
-                  project.url,
-                  `https://github.com/${profile.handle}/${project.name}`,
-                )}
+                href={repoUrl(project)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="project-card__link"
@@ -174,13 +191,14 @@ function ProjectSkeleton() {
   )
 }
 
-function Work({ projects, loading, error, usingFallback, onRetry }) {
+function Work({ projects, loading, error, usingFallback, onRetry, iron }) {
+  const maxCommits = Math.max(0, ...projects.map((p) => p.commits || 0))
   return (
     <section className="section" id="work">
       <div className="section__head">
-        <h2 className="section__title">Repositories</h2>
+        <h2 className="section__title">{iron ? 'The armory' : 'Repositories'}</h2>
         <p className="section__desc">
-          Top {TOP_REPO_COUNT} by your commits — loaded live from{' '}
+          {iron ? `Top ${TOP_REPO_COUNT} suits by commits. Live telemetry from ` : `Top ${TOP_REPO_COUNT} by your commits — loaded live from `}
           <a href={profile.github} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
@@ -210,7 +228,18 @@ function Work({ projects, loading, error, usingFallback, onRetry }) {
               <ProjectSkeleton key={i} />
             ))
           : projects.map((project, i) => (
-              <ProjectCard key={project.name} project={project} index={i} />
+              <IronSwap
+                key={project.name}
+                iron={iron}
+                fallback={<ProjectCard project={project} index={i} />}
+              >
+                <ArmoryCard
+                  project={project}
+                  index={i}
+                  maxCommits={maxCommits}
+                  href={repoUrl(project)}
+                />
+              </IronSwap>
             ))}
       </div>
     </section>
@@ -226,10 +255,7 @@ function About() {
           <p className="section__desc mono">sanjeev-magar / sanziv9999</p>
         </div>
         <div className="about__content">
-          <p className="about__lead">
-            Full stack developer working across backends, frontends, and
-            everything in between.
-          </p>
+          <p className="about__lead">{ABOUT_LEAD}</p>
           <ul className="about__list">
             {profile.about.map((line) => (
               <li key={line}>{line}</li>
@@ -259,6 +285,41 @@ function Stack() {
   )
 }
 
+function ContactLinks() {
+  return (
+    <>
+      <a
+        href={profile.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="contact__link"
+      >
+        <span className="contact__label">GitHub</span>
+        <span>github.com/{profile.handle}</span>
+      </a>
+      {profile.linkedin && (
+        <a
+          href={sanitizeExternalUrl(profile.linkedin, profile.linkedin)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="contact__link"
+        >
+          <span className="contact__label">LinkedIn</span>
+          <span>linkedin.com/in/sanjeev-magar-5a198b27a</span>
+        </a>
+      )}
+      {profile.emailParts && (
+        <SecureEmailLink
+          emailParts={profile.emailParts}
+          className="contact__link"
+          labelClassName="contact__label"
+          valueClassName=""
+        />
+      )}
+    </>
+  )
+}
+
 function Contact() {
   return (
     <section className="section section--border" id="contact">
@@ -269,45 +330,20 @@ function Contact() {
           something.
         </h2>
         <div className="contact__links">
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="contact__link"
-          >
-            <span className="contact__label">GitHub</span>
-            <span>github.com/{profile.handle}</span>
-          </a>
-          {profile.linkedin && (
-            <a
-              href={sanitizeExternalUrl(profile.linkedin, profile.linkedin)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact__link"
-            >
-              <span className="contact__label">LinkedIn</span>
-              <span>linkedin.com/in/sanjeev-magar-5a198b27a</span>
-            </a>
-          )}
-          {profile.emailParts && (
-            <SecureEmailLink
-              emailParts={profile.emailParts}
-              className="contact__link"
-              labelClassName="contact__label"
-              valueClassName=""
-            />
-          )}
+          <ContactLinks />
         </div>
       </div>
     </section>
   )
 }
 
-function Footer() {
+function Footer({ iron }) {
   return (
     <footer className="footer">
       <span>© {new Date().getFullYear()} {profile.name}</span>
-      <span className="footer__mono">Shift + I: suit up</span>
+      <span className="footer__mono">
+        {iron ? 'Shift + I: suit down · ↑↑↓↓←→←→BA' : 'Shift + I: suit up'}
+      </span>
     </footer>
   )
 }
@@ -328,17 +364,31 @@ export default function App() {
       <main>
         <Hero totalRepos={totalRepos} iron={iron} />
         <Work
+          iron={iron}
           projects={projects}
           loading={loading}
           error={error}
           usingFallback={usingFallback}
           onRetry={retry}
         />
-        <About />
-        <Stack />
-        <Contact />
+        <IronSwap iron={iron} fallback={<About />}>
+          <Dossier profile={profile} lead={ABOUT_LEAD} />
+        </IronSwap>
+        <IronSwap iron={iron} fallback={<Stack />}>
+          <Diagnostics skills={skills} systems={skillSystems} />
+        </IronSwap>
+        <IronSwap iron={iron} fallback={<Contact />}>
+          <Comms>
+            <ContactLinks />
+          </Comms>
+        </IronSwap>
       </main>
-      <Footer />
+      {iron && (
+        <Suspense fallback={null}>
+          <IronEffects />
+        </Suspense>
+      )}
+      <Footer iron={iron} />
     </>
   )
 }

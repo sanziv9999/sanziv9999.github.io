@@ -7,7 +7,7 @@ let pending
 
 export function loadIron() {
   if (!pending) {
-    pending = import('./IronHero.jsx').catch((err) => {
+    pending = import('./index.js').catch((err) => {
       pending = undefined
       throw err
     })
