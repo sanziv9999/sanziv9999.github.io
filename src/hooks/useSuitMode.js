@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadIron } from '../iron/loadIron'
+import { powerDown, powerUp } from '../lib/sfx'
 
 const STORAGE_KEY = 'suit-mode'
 
@@ -98,6 +99,8 @@ export function useSuitMode() {
     }
 
     busy.current = true
+    if (next === 'iron') powerUp()
+    else powerDown()
     setPhase('closing')
     await Promise.all([
       wait(TIMINGS.close),
