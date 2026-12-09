@@ -14,6 +14,7 @@ const Diagnostics = ironPart('Diagnostics')
 const Dossier = ironPart('Dossier')
 const Comms = ironPart('Comms')
 const IronEffects = ironPart('IronEffects')
+const Arc = ironPart('Arc')
 
 const ABOUT_LEAD =
   'Full stack developer working across backends, frontends, and everything in between.'
@@ -386,6 +387,7 @@ export default function App() {
       {iron && (
         <Suspense fallback={null}>
           <IronEffects />
+          <Arc projects={projects} onSuitDown={toggle} />
         </Suspense>
       )}
       <Footer iron={iron} />
