@@ -21,6 +21,8 @@
 }
 
 [data-theme='iron'] body {
+  /* Decorations (stamp, glows) must never widen the page on phones */
+  overflow-x: clip;
   background:
     radial-gradient(ellipse 60% 45% at 10% 0%, rgba(179, 18, 27, 0.22), transparent 70%),
     radial-gradient(ellipse 50% 40% at 85% 15%, rgba(95, 244, 255, 0.1), transparent 70%),
