@@ -1,10 +1,15 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { profile, TOP_REPO_COUNT, skills } from './data'
 import { useTopRepos } from './hooks/useTopRepos'
 import SecureEmailLink from './components/SecureEmailLink'
 import { sanitizeExternalUrl } from './lib/security'
+import { useSuitMode } from './hooks/useSuitMode'
+import { SuitOverlay, SuitToggle } from './components/Suit'
+import { loadIron } from './iron/loadIron'
 
-function PhotoFrame() {
+const IronHero = lazy(loadIron)
+
+function PhotoFrame({ iron }) {
   const [hasPhoto, setHasPhoto] = useState(false)
 
   return (
@@ -17,6 +22,11 @@ function PhotoFrame() {
           onLoad={() => setHasPhoto(true)}
           onError={() => setHasPhoto(false)}
         />
+        {iron && (
+          <Suspense fallback={null}>
+            <IronHero name={profile.name} />
+          </Suspense>
+        )}
         {!hasPhoto && (
           <>
             <span className="photo-frame__label">Photo</span>
@@ -37,7 +47,7 @@ function PhotoFrame() {
   )
 }
 
-function Nav() {
+function Nav({ mode, onToggle, busy }) {
   return (
     <header className="nav">
       <a href="#" className="nav__logo" aria-label="Home">
@@ -49,26 +59,29 @@ function Nav() {
         <a href="#stack">Stack</a>
         <a href="#contact">Contact</a>
       </nav>
-      <a
-        href={profile.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="nav__cta"
-      >
-        GitHub
-      </a>
+      <div className="nav__actions">
+        <SuitToggle mode={mode} onToggle={onToggle} disabled={busy} />
+        <a
+          href={profile.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="nav__cta"
+        >
+          GitHub
+        </a>
+      </div>
     </header>
   )
 }
 
-function Hero({ totalRepos }) {
+function Hero({ totalRepos, iron }) {
   return (
     <section className="hero" id="top">
       <div className="hero__grid">
         <div className="hero__copy">
-          <p className="eyebrow">Portfolio / 2026</p>
+          <p className="eyebrow">{iron ? 'Mark SM // Suit online' : 'Portfolio / 2026'}</p>
           <h1 className="hero__title">
-            {profile.name.split(' ')[0]}
+            <span className="hero__title--main">{profile.name.split(' ')[0]}</span>
             <br />
             <span className="hero__title--dim">{profile.name.split(' ')[1]}</span>
           </h1>
@@ -90,7 +103,7 @@ function Hero({ totalRepos }) {
         </div>
 
         <div className="hero__visual">
-          <PhotoFrame />
+          <PhotoFrame iron={iron} />
         </div>
       </div>
 
@@ -294,6 +307,7 @@ function Footer() {
   return (
     <footer className="footer">
       <span>© {new Date().getFullYear()} {profile.name}</span>
+      <span className="footer__mono">Shift + I: suit up</span>
     </footer>
   )
 }
@@ -301,12 +315,18 @@ function Footer() {
 export default function App() {
   const { projects, totalRepos, loading, error, usingFallback, retry } =
     useTopRepos(profile.handle, TOP_REPO_COUNT)
+  const { mode, phase, bootMs, toggle, skipBoot } = useSuitMode()
+  const iron = mode === 'iron'
 
   return (
     <>
-      <Nav />
+      <SuitOverlay phase={phase} bootMs={bootMs} onSkip={skipBoot} pilot={profile.name} />
+      <p className="sr-only" aria-live="polite">
+        {iron ? 'Iron mode on' : 'Normal mode on'}
+      </p>
+      <Nav mode={mode} onToggle={toggle} busy={phase !== 'idle'} />
       <main>
-        <Hero totalRepos={totalRepos} />
+        <Hero totalRepos={totalRepos} iron={iron} />
         <Work
           projects={projects}
           loading={loading}
